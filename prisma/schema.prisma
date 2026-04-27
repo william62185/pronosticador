@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Match {
+  id          String   @id
+  homeTeam    String
+  awayTeam    String
+  homeTeamId  Int?
+  awayTeamId  Int?
+  league      String
+  matchDate   DateTime
+  status      String
+  homeScore   Int?
+  awayScore   Int?
+
+  prediction  Prediction?
+  cachedAt    DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Prediction {
+  id            String   @id @default(cuid())
+  matchId       String   @unique
+  match         Match    @relation(fields: [matchId], references: [id])
+
+  homeWinProb   Float
+  drawProb      Float
+  awayWinProb   Float
+
+  over25Prob    Float
+  bttsProb      Float
+  cornersOver95 Float
+  yellowOver35  Float
+
+  oddsHome      Float?
+  oddsDraw      Float?
+  oddsAway      Float?
+  oddsOver25    Float?
+  oddsBttsYes   Float?
+
+  recommendation String
+  confidence     String
+  reasoning      String
+
+  result          Boolean?
+  resultCheckedAt DateTime?
+
+  generatedAt   DateTime @default(now())
+}
+
+model Combination {
+  id            String   @id @default(cuid())
+  date          String
+  picks         String
+  estimatedOdds Float
+  confidence    String
+  reasoning     String
+  generatedAt   DateTime @default(now())
+}
+
+model ApiCache {
+  id       String   @id
+  endpoint String
+  data     String
+  cachedAt DateTime @default(now())
+}
